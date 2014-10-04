@@ -46,9 +46,10 @@ Mount the image to modify some files
 Core OS is using systemd to control Network Interfaces  
 https://coreos.com/blog/intro-to-systemd-networkd/
 The Guest VM will have 2 links, 
-•	1 internal that can communicate only with the internal Host (IP must be within 192.168.1.100-200 range)
-•	1 external that is associated with one physical management port
-Internal interface
+ * 1 internal that can communicate only with the internal Host (IP must be within 192.168.1.100-200 range)
+ * 1 external that is associated with one physical management port
+
+**Internal interface**  
 We’ll name the internal interface based on the mac address   
 An interface intern0 should be listed under ifconfig  
 
@@ -61,6 +62,7 @@ Configure the IP for this interface
 `sudo vi 11-internal.network`
 [Content of the file](https://github.com/dgarros/guestvm-coreos/blob/master/etc/systemd/network/11-internal.network)  
 
+**External Interface**  
 `cd /mnt/image/etc/systemd/network`  
 `Sudo vi external.network`  
 [Content of the file](https://github.com/dgarros/guestvm-coreos/blob/master/etc/systemd/network/external.network) 
