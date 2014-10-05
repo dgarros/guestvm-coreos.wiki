@@ -1,7 +1,7 @@
 ## Prerequisite / comments
 
 To execute this procedure a linux system with a recent kernel is needed,  
-this has been successfully executed on Ubuntu 14.04 but not on Centos 6.5
+this has been successfully executed on Ubuntu 14.04 but not on Centos 6.5  
 Qemu tools and BTFRS modules are needed  
 
 Below steps apply for Ubuntu  
@@ -12,10 +12,11 @@ The image provided by CoreOS is in a format (qcow2) not supported by QFX for now
 1 - We need to convert the image from qcow2 > raw to make it bootable  
 Because Core OS usually takes it's configuration using cloud-config, by default there is no password configured on the box and so it's impossible to access it if you don't provide a cloud-config file  
 2 - We need to edit the base image to setup a password and / or SSH key  
-Also because Junos VMM expect the internal interface to be pinguable, it's better to configure the internal interface with an IP address  
+Also because Junos VMM expect the internal interface to be pingable, it's better to configure the internal interface with an IP address  
 3 - We need to edit the base image to setup an IP address for the internal interface  
 4 - Compress the image  
 
+** 
 ## Procedure
 ### Install QEMU, btrfs and various tools
 
@@ -29,17 +30,30 @@ Download the qemu image from coreos website and uncompress it
 [QEMU on CoreOS site](https://coreos.com/docs/running-coreos/platforms/qemu/)
 
 ### Convert Image to Raw format
-Image is in qcow2 format, need to be converted to raw 
+Image is in qcow2 format, need to be converted to raw  
 `qemu-img convert coreos-production-qemu-image.img coreos-production-qemu-image.raw.img`  
-Mount the image to modify some files
+
+Mount the image to modify some files  
 `Sudo mkdir /mnt/image`  
 `sudo losetup /dev/loop0 <image-name>.img`  
 `sudo kpartx -a /dev/loop0`  
 `sudo mount /dev/mapper/loop0p9 /mnt/image`  
 (partition 9 is the one we are looking for)
-[More info on how to mount QCOW2 and RAW image](http://alexeytorkhov.blogspot.com/2009/09/mounting-raw-and-qcow2-vm-disk-images.html)
+[More info on how to mount QCOW2 and RAW image](http://alexeytorkhov.blogspot.com/2009/09/mounting-raw-and-qcow2-vm-disk-images.html)  
+
 ### Setup the password for Core User
-`sudo vi /etc/shadow`
+By default CoreOs doesn't have a password defined for the main user "core"
+We need to generated one and place in into the right file
+
+Generate a password (in this case Jun1per is the password)  
+`python -c 'import crypt; print crypt.crypt("Jun1per", "$6$fwUsd23fQ$")'`  
+Result:   `$6$fwUsd23fQ$.L/Vr6q873vvuPqkEH.uwbvhUT3gTaBuS8AcBN3HuSrmg6kTHNyu0HcIOIdNTT7veK4bIRrLKWiOapklmk7Vb/`  
+
+Edit /etc/shadow and add the crypted password generated just after the username  
+`sudo vi /etc/shadow`  
+
+Before : `core:*:15887:0:::::`  
+After  : `core:$fwUs[..]7Vb/:15887:0:::::`  
 
 ### Setup Network interfaces
 
@@ -57,9 +71,9 @@ An interface intern0 should be listed under ifconfig
 `sudo vi 10-internal.link`  
 [Content of the file](https://github.com/dgarros/guestvm-coreos/blob/master/etc/systemd/network/10-internal.link)  
 
-Configure the IP for this interface
+Configure the IP for this interface  
 `cd /mnt/image/etc/systemd/network`  
-`sudo vi 11-internal.network`
+`sudo vi 11-internal.network`  
 [Content of the file](https://github.com/dgarros/guestvm-coreos/blob/master/etc/systemd/network/11-internal.network)  
 
 **External Interface**  
@@ -68,4 +82,4 @@ Configure the IP for this interface
 [Content of the file](https://github.com/dgarros/guestvm-coreos/blob/master/etc/systemd/network/external.network) 
 
 ### Compress the image with gzip to make it compatible with QFX  
-`gzip -c coreos-production-qemu-image.raw.img > coreos_production-qemu-image.raw.img.gz`
+`gzip -c coreos-production-qemu-image.raw.img > coreos-production-qemu-image.raw.img.gz`
