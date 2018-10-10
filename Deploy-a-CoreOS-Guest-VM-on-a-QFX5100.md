@@ -4,11 +4,11 @@ Make sure interface em0 is available
 the Guest Vm need it's own management interface and can't use em1 interface because it's the fiber interface (might work with a real SFP though but not with SFP-T)
 
 ## Procedure
-### Transfert it on the box
+### Transfer it on to the box
 `scp coreos-production-qemu.raw.img.gz root@<device address>:/var/tmp`
 
 ## Install it
-`request system software add virtual-machine-package /var/tmp/coreos-production-qemu.raw.img.gz`
+`request system software add virtual-machine-package /var/tmp/coreos-production-qemu-raw.img.gz`
 
 check with
 `show version`
